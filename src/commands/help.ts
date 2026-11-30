@@ -1,3 +1,6 @@
+// Modified in a fork of increments/qiita-cli (custom/template branch):
+// added the `new --template` line.
+
 export const helpText = `USAGE:
 qiita <COMMAND> [<OPTIONS>]
 
@@ -5,6 +8,8 @@ COMMAND:
   init                    記事をGitHubで管理するための初期設定
   login                   Qiita APIの認証認可
   new [<basename>] ...    新しい記事を追加
+  new --template <name> [<basename>] ...
+                          templates/<name>.md から新しい記事を追加（フォーク版の機能）
   new --slide [<basename>] ...
                           新しいスライドを追加（Qiitaのベータ版を利用しているユーザーのみ）
   preview                 コンテンツをブラウザでプレビュー

@@ -1,5 +1,18 @@
 ![Qiita CLI](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/88/92b6e4ce-4803-b06e-2d56-e7a9507c612f.png)
 
+> [!NOTE]
+> これは [increments/qiita-cli](https://github.com/increments/qiita-cli) の個人用フォーク版です（`custom/template` ブランチ）。公式版ではありません。
+> 公式版に、`new` コマンドで記事のテンプレートを使う機能を追加しています。使い方は「[テンプレートから記事を作成する（フォーク版の機能）](#テンプレートから記事を作成するフォーク版の機能)」を参照してください。
+>
+> 変更したファイル: `README.md`、`package.json`（`prepare` で `dist` をビルドするように変更）、`src/commands/newArticles.ts`、`src/commands/newArticles.test.ts`、`src/commands/help.ts`、`src/lib/file-system-repo.ts`、`src/lib/file-system-repo.test.ts`
+> 追加したファイル: `src/lib/article-template.ts`、`src/lib/article-template.test.ts`
+>
+> GitHub から直接インストールします（npm には公開していません）。
+>
+> ```console
+> npm install -D github:ssmbc2929bartok/qiita-cli#custom/template
+> ```
+
 # Qiita CLI、Qiita Preview へようこそ！
 
 Qiita CLI とは、手元の環境で記事の執筆・プレビュー・投稿ができるツールです。
@@ -171,6 +184,24 @@ agreed_posting_campaign_term: false # true: キャンペーンの規約に同意
 
 ファイルの上部には`---`に挟まれる形で記事の設定（Front Matter）が含まれています。  
 ここに記事のタイトル（title）やタグ(tags)などを yaml 形式で指定します。
+
+### テンプレートから記事を作成する（フォーク版の機能）
+
+記事ファイルのルート（`--root` の指定先。指定がなければ実行したディレクトリ）直下の `templates/` に Markdown ファイルを置くと、それをもとに記事ファイルを作成できます。`public/` の中には置かないでください。
+
+```console
+# templates/blog.md を使う
+npx qiita new 記事のファイルのベース名 --template blog
+# templates/default.md があればそれを使い、なければ通常どおり作成する
+npx qiita new 記事のファイルのベース名
+```
+
+- frontmatter に書いたキーだけが初期値を上書きします。`title` を書かなければファイルのベース名になります。
+- `id` と `updated_at` は、テンプレートに何を書いても初期値（`null` と `''`）になります。
+- 本文はテンプレートの本文をそのまま使います。
+- `{{date}}` は作成日（ローカル時刻、`YYYY-MM-DD`）に置き換わります。frontmatter と本文の両方で使えます。
+- テンプレートが見つからない場合や frontmatter が壊れている場合は、エラーになり記事ファイルは作られません。
+- `--slide` とは併用できません。スライドの作成ではテンプレートを使いません。
 
 ### 記事の投稿・更新
 

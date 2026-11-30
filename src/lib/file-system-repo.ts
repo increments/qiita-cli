@@ -1,7 +1,11 @@
+// Modified in a fork of increments/qiita-cli (custom/template branch):
+// `createItem()` accepts an optional article template.
+
 import matter from "gray-matter";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Item, QiitaApi } from "../qiita-api";
+import { ArticleTemplate, applyArticleTemplate } from "./article-template";
 import { itemsShowPath } from "../lib/qiita-cli-url";
 import { isSlideMarkdown } from "./is-slide-markdown";
 import { QiitaItem } from "./entities/qiita-item";
@@ -504,7 +508,11 @@ export class FileSystemRepo {
     });
   }
 
-  async createItem(basename?: string) {
+  // Modified in the fork (custom/template): accepts an optional template.
+  async createItem(
+    basename?: string,
+    template?: { template: ArticleTemplate; date: string },
+  ) {
     basename = basename || (await this.getNewBasename());
     if (!basename) return;
     const items = await this.getItemFilenames();
@@ -512,7 +520,13 @@ export class FileSystemRepo {
 
     const filepath = this.getFilePath(basename);
     const newFileContent = FileContent.empty({ title: basename });
-    const data = newFileContent.toSaveFormat();
+    const data = template
+      ? applyArticleTemplate(
+          newFileContent.toSaveFormat(),
+          template.template,
+          template.date,
+        )
+      : newFileContent.toSaveFormat();
     await fs.writeFile(filepath, data, FileSystemRepo.fileSystemOptions());
     return basename;
   }

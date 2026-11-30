@@ -1,3 +1,6 @@
+// Modified in a fork of increments/qiita-cli (custom/template branch):
+// added tests for `createItem()` with a template.
+
 import matter from "gray-matter";
 import fs from "node:fs/promises";
 import { Item, QiitaApi } from "../qiita-api";
@@ -520,6 +523,58 @@ slide: false
           const { data } = matter(mockFs.writeFile.mock.calls[0][1] as string);
           expect(data.id).toBeNull();
         });
+      });
+    });
+
+    // Added in the fork (custom/template)
+    describe("when a template is given", () => {
+      it("saves item with the template applied", async () => {
+        const mockFs = fs as jest.Mocked<typeof fs>;
+        mockFs.readdir.mockResolvedValueOnce([]);
+        mockFs.writeFile.mockResolvedValueOnce();
+
+        const instance = new FileSystemRepo({ dataRootDir });
+        await instance.createItem("test01", {
+          template: {
+            path: "templates/default.md",
+            data: {
+              tags: ["qiita"],
+              ignorePublish: true,
+              id: "c686397e4a0f4f11683d",
+              updated_at: "2024-01-01T00:00:00+09:00",
+            },
+            content: "# {{date}}\n",
+          },
+          date: "2026-11-30",
+        });
+
+        expect(mockFs.writeFile.mock.calls).toHaveLength(1);
+        expect(mockFs.writeFile.mock.calls[0][0]).toBe(`${rootPath}/test01.md`);
+        const { data, content } = matter(
+          mockFs.writeFile.mock.calls[0][1] as string,
+        );
+        expect(data.title).toBe("test01");
+        expect(data.tags).toEqual(["qiita"]);
+        expect(data.ignorePublish).toBe(true);
+        expect(data.id).toBeNull();
+        expect(data.updated_at).toBe("");
+        expect(content).toBe("# 2026-11-30\n");
+      });
+
+      it("does not overwrite an existing file", async () => {
+        const mockFs = fs as jest.Mocked<typeof fs>;
+        mockFs.readdir.mockResolvedValueOnce([
+          "test01.md",
+        ] as unknown as Awaited<ReturnType<typeof fs.readdir>>);
+
+        const instance = new FileSystemRepo({ dataRootDir });
+        const result = await instance.createItem("test01", {
+          template: { path: "templates/default.md", data: {}, content: "" },
+          date: "2026-11-30",
+        });
+
+        expect(result).toBeUndefined();
+        expect(mockFs.writeFile).not.toHaveBeenCalled();
       });
     });
   });

@@ -67,7 +67,7 @@
     "lint:eslint:fix": "eslint --fix",
     "lint:eslint": "eslint .",
     "lint:typecheck": "tsc --noEmit && tsc --noEmit -p src/client",
-    "prepare": "husky",
+    "prepare": "husky && run-s build",
     "qiita": "node dist/main.js",
     "test": "jest"
   },
