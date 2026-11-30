@@ -83,6 +83,9 @@
     "open": "^11.0.4",
     "ws": "^8.23.0"
   },
+  "overrides": {
+    "@types/express-serve-static-core": "5.0.4"
+  },
   "packageManager": "pnpm@10.34.7",
   "engines": {
     "node": ">=22.22.1"
