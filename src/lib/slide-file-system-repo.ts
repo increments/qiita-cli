@@ -147,15 +147,20 @@ class SlideFileContent {
   }
 
   toSaveFormat(): string {
-    return matter.stringify(this.rawBody, {
-      title: this.title,
-      id: this.id,
-      updated_at: this.updatedAt,
-      description: this.description,
-      ignorePublish: this.ignorePublish,
-      visibility: this.visibility,
-      ...this.marpFrontmatter,
-    });
+    // A string body is parsed for frontmatter first, so a body starting with
+    // "---" would throw or lose its first lines. Pass it as `{ content }`.
+    return matter.stringify(
+      { content: this.rawBody },
+      {
+        title: this.title,
+        id: this.id,
+        updated_at: this.updatedAt,
+        description: this.description,
+        ignorePublish: this.ignorePublish,
+        visibility: this.visibility,
+        ...this.marpFrontmatter,
+      },
+    );
   }
 
   toMarkdown(): string {

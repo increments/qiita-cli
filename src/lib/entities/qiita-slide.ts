@@ -5,11 +5,13 @@ import type { SlideVisibility } from "../../qiita-api";
 // publishing and for comparing a local slide with its mirror. Only the Marp
 // directives (theme, paginate, ...) belong in the frontmatter — qiita-cli's own
 // bookkeeping fields (id/updated_at/title/description/ignorePublish) are not
-// Marp directives, so they are deliberately left out.
+// Marp directives, so they are deliberately left out. The body is passed as
+// `{ content }` so that gray-matter does not parse a body starting with "---"
+// as frontmatter.
 export const buildSlideMarkdown = (
   rawBody: string,
   marpFrontmatter: Record<string, unknown>,
-): string => matter.stringify(rawBody, marpFrontmatter);
+): string => matter.stringify({ content: rawBody }, marpFrontmatter);
 
 export class QiitaSlide {
   public readonly id: string | null;
