@@ -645,6 +645,26 @@ updated
         });
       });
     });
+
+    describe("when the body starts with ---", () => {
+      it.each([
+        ["not valid YAML", "---\n\nIntro sentence.\n1. **Step**: detail\n"],
+        ["valid YAML", "---\n# Heading\n---\nRest of the article\n"],
+      ])(
+        "keeps the whole body when what follows --- is %s",
+        async (_, body) => {
+          const files = mockFileSystem({});
+
+          await instance.saveItem({ ...item, body });
+
+          const mirror = matter(files[`${remotePath}/${remoteFilename}`]);
+          const local = matter(files[`${rootPath}/${localFilename}`]);
+          expect(mirror.content).toBe(body);
+          expect(local.content).toBe(body);
+          expect(local.data.id).toBe(id);
+        },
+      );
+    });
   });
 
   describe("loadPublishTargets()", () => {
