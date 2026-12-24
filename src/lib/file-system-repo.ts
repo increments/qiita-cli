@@ -131,22 +131,27 @@ class FileContent {
   }
 
   toSaveFormat(): string {
-    return matter.stringify(this.rawBody, {
-      title: this.title,
-      tags: this.tags,
-      private: this.secret,
-      updated_at: this.updatedAt,
-      id: this.id,
-      organization_url_name: this.organizationUrlName,
-      slide: this.slide,
-      ignorePublish: this.ignorePublish,
-      ...(this.postingCampaignUuid !== undefined && {
-        posting_campaign_uuid: this.postingCampaignUuid,
-      }),
-      ...(this.agreedPostingCampaignTerm !== undefined && {
-        agreed_posting_campaign_term: this.agreedPostingCampaignTerm,
-      }),
-    });
+    // A string body is parsed for frontmatter first, so a body starting with
+    // "---" would throw or lose its first lines. Pass it as `{ content }`.
+    return matter.stringify(
+      { content: this.rawBody },
+      {
+        title: this.title,
+        tags: this.tags,
+        private: this.secret,
+        updated_at: this.updatedAt,
+        id: this.id,
+        organization_url_name: this.organizationUrlName,
+        slide: this.slide,
+        ignorePublish: this.ignorePublish,
+        ...(this.postingCampaignUuid !== undefined && {
+          posting_campaign_uuid: this.postingCampaignUuid,
+        }),
+        ...(this.agreedPostingCampaignTerm !== undefined && {
+          agreed_posting_campaign_term: this.agreedPostingCampaignTerm,
+        }),
+      },
+    );
   }
 
   equals(aFileContent: FileContent | null): boolean {

@@ -614,6 +614,33 @@ marp: true
         ]);
       });
     });
+
+    describe("when the body starts with ---", () => {
+      it("sends the whole body", async () => {
+        mockFileSystem({
+          [`${rootPath}/deck.md`]: localFile,
+          [`${remotePath}/slide-uuid.md`]: mirrorFile,
+        });
+        const qiitaApi = buildQiitaApi();
+        qiitaApi.patchSlide.mockResolvedValue(buildRemoteSlide());
+        const instance = new SlideFileSystemRepo({ dataRootDir });
+
+        await instance.publishSlide(
+          buildQiitaSlide({
+            id: "slide-uuid",
+            published: true,
+            rawBody: "---\n# Second slide\n",
+          }),
+          qiitaApi,
+        );
+
+        expect(qiitaApi.patchSlide).toHaveBeenCalledWith(
+          expect.objectContaining({
+            markdown: "---\nmarp: true\n---\n---\n# Second slide\n",
+          }),
+        );
+      });
+    });
   });
 
   describe("with articles in the same directory", () => {
@@ -920,6 +947,22 @@ ignorePublish: false
               `${rootPath}/talks/deck.md`,
             ]);
           });
+      });
+
+      it("keeps a body that starts with ---", async () => {
+        const files = mockFileSystem({
+          [`${rootPath}/deck.md`]: localFile,
+          [`${remotePath}/slide-uuid.md`]: mirrorFile,
+        });
+        const instance = new SlideFileSystemRepo({ dataRootDir });
+        const body = "---\n\nIntro sentence.\n1. **Step**: detail\n";
+
+        await instance.saveSlides([
+          buildRemoteSlide({ markdown: `---\nmarp: true\n---\n${body}` }),
+        ]);
+
+        expect(matter(files[`${remotePath}/slide-uuid.md`]).content).toBe(body);
+        expect(matter(files[`${rootPath}/deck.md`]).content).toBe(body);
       });
     });
   });
