@@ -5,12 +5,14 @@ import type { QiitaApi, UploadPolicy } from "../qiita-api";
 
 const contentTypes: { [extension: string]: string } = {
   ".avif": "image/avif",
+  ".bmp": "image/bmp",
   ".gif": "image/gif",
   ".jpeg": "image/jpeg",
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".tif": "image/tiff",
   ".tiff": "image/tiff",
+  ".webp": "image/webp",
 };
 
 export class UnsupportedImageTypeError extends Error {

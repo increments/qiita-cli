@@ -150,11 +150,30 @@ describe("uploadImage", () => {
     });
   });
 
-  it("rejects a file whose type Qiita does not accept", async () => {
-    const webpPath = path.join(dir, "screenshot.webp");
-    await fs.writeFile(webpPath, "image binary");
+  it.each([
+    ["screenshot.bmp", "image/bmp"],
+    ["screenshot.webp", "image/webp"],
+  ])("uploads %s as %s", async (name, contentType) => {
+    const imagePath = path.join(dir, name);
+    await fs.writeFile(imagePath, "image binary");
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse(policy))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
 
-    await expect(uploadImage({ qiitaApi, filePath: webpPath })).rejects.toThrow(
+    await uploadImage({ qiitaApi, filePath: imagePath });
+
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+      content_type: contentType,
+      name,
+      size: 12,
+    });
+  });
+
+  it("rejects a file whose type Qiita does not accept", async () => {
+    const svgPath = path.join(dir, "image.svg");
+    await fs.writeFile(svgPath, "image binary");
+
+    await expect(uploadImage({ qiitaApi, filePath: svgPath })).rejects.toThrow(
       UnsupportedImageTypeError,
     );
     expect(mockFetch).not.toHaveBeenCalled();
