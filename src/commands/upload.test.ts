@@ -43,6 +43,14 @@ describe("upload", () => {
     );
   });
 
+  it("uploads nothing when an unknown option is given", async () => {
+    await expect(upload(["first.png", "--dry-run"])).rejects.toThrow(
+      "unknown or unexpected option: --dry-run",
+    );
+
+    expect(mockUploadImage).not.toHaveBeenCalled();
+  });
+
   it("requires at least one file", async () => {
     await upload([]);
 
