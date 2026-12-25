@@ -33,6 +33,13 @@ export class QiitaBetaFeatureRequiredError extends Error {
   }
 }
 
+export class QiitaImageUploadRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "QiitaImageUploadRejectedError";
+  }
+}
+
 export class QiitaNotFoundError extends Error {
   constructor(message: string) {
     super(message);

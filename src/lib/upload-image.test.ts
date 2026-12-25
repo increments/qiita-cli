@@ -117,7 +117,7 @@ describe("uploadImage", () => {
     );
 
     await expect(uploadImage({ qiitaApi, filePath })).rejects.toMatchObject({
-      name: "ImageUploadRejectedError",
+      name: "QiitaImageUploadRejectedError",
       message: "Asset size too large",
     });
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -132,8 +132,22 @@ describe("uploadImage", () => {
     );
 
     await expect(uploadImage({ qiitaApi, filePath })).rejects.toMatchObject({
-      name: "ImageUploadRejectedError",
+      name: "QiitaImageUploadRejectedError",
       message: "Monthly upload size limit",
+    });
+  });
+
+  it("reports the whole reason when the response body is long", async () => {
+    const message = "Asset size too large. ".repeat(10);
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ message, type: "asset_size_too_large" }), {
+        status: 403,
+      }),
+    );
+
+    await expect(uploadImage({ qiitaApi, filePath })).rejects.toMatchObject({
+      name: "QiitaImageUploadRejectedError",
+      message,
     });
   });
 

@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { QiitaForbiddenError } from "../qiita-api";
 import type { QiitaApi, UploadPolicy } from "../qiita-api";
 
 const contentTypes: { [extension: string]: string } = {
@@ -33,13 +32,6 @@ export class ImageNotFoundError extends Error {
   }
 }
 
-export class ImageUploadRejectedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ImageUploadRejectedError";
-  }
-}
-
 export class ImageStorageError extends Error {
   constructor(message: string) {
     super(message);
@@ -64,10 +56,9 @@ export const uploadImage = async ({
     type: contentType,
   });
 
-  const policy = await requestUploadPolicy({
+  const policy = await qiitaApi.uploadPolicy({
     contentType,
     name,
-    qiitaApi,
     size: file.size,
   });
   await postToStorage({ file, name, policy });
@@ -83,44 +74,6 @@ const readImage = async (filePath: string) => {
       throw new ImageNotFoundError(filePath);
     }
     throw error;
-  }
-};
-
-const requestUploadPolicy = async ({
-  contentType,
-  name,
-  qiitaApi,
-  size,
-}: {
-  contentType: string;
-  name: string;
-  qiitaApi: QiitaApi;
-  size: number;
-}) => {
-  try {
-    return await qiitaApi.uploadPolicy({ contentType, name, size });
-  } catch (error) {
-    if (error instanceof QiitaForbiddenError) {
-      const rejection = imageRejection(error.message);
-      if (rejection) {
-        throw new ImageUploadRejectedError(rejection);
-      }
-    }
-    throw error;
-  }
-};
-
-const imageRejectionTypes = [
-  "asset_size_too_large",
-  "monthly_upload_size_limit",
-];
-
-const imageRejection = (responseBody: string) => {
-  try {
-    const { message, type } = JSON.parse(responseBody);
-    return imageRejectionTypes.includes(type) ? (message as string) : undefined;
-  } catch {
-    return undefined;
   }
 };
 

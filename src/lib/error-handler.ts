@@ -4,6 +4,7 @@ import {
   QiitaFetchError,
   QiitaForbiddenError,
   QiitaForbiddenOrBadRequestError,
+  QiitaImageUploadRejectedError,
   QiitaInternalServerError,
   QiitaNotFoundError,
   QiitaRateLimitError,
@@ -14,7 +15,6 @@ import {
 import {
   ImageNotFoundError,
   ImageStorageError,
-  ImageUploadRejectedError,
   UnsupportedImageTypeError,
 } from "./upload-image";
 
@@ -109,7 +109,7 @@ export const handleError = async (error: Error) => {
     // Image upload
     case UnsupportedImageTypeError.name:
     case ImageNotFoundError.name:
-    case ImageUploadRejectedError.name:
+    case QiitaImageUploadRejectedError.name:
       console.error(chalk.red.bold("画像をアップロードできませんでした"));
       console.error(chalk.red(`  ${error.message}`));
       break;

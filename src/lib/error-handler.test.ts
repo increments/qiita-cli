@@ -2,6 +2,7 @@ import {
   QiitaBadRequestError,
   QiitaBetaFeatureRequiredError,
   QiitaForbiddenOrBadRequestError,
+  QiitaImageUploadRejectedError,
   QiitaNotFoundError,
 } from "../qiita-api";
 import { handleError } from "./error-handler";
@@ -67,6 +68,18 @@ describe("handleError", () => {
 
     expect(printedMessages()).toContain(
       "スライド機能はQiitaのベータ版を利用しているユーザーのみ利用できます",
+    );
+  });
+
+  it("shows the reason Qiita rejected an image", async () => {
+    await handleError(
+      new QiitaImageUploadRejectedError("Asset size too large"),
+    );
+
+    expect(printedMessages()).toBe(
+      ["画像をアップロードできませんでした", "  Asset size too large"].join(
+        "\n",
+      ),
     );
   });
 
