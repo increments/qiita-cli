@@ -10,12 +10,29 @@ const mockUploadImage = jest.mocked(uploadImage);
 
 describe("upload", () => {
   const qiitaApi = {} as Awaited<ReturnType<typeof getQiitaApiInstance>>;
+
+  class ProcessExitError extends Error {
+    constructor(public readonly code: string | number | null | undefined) {
+      super(`process.exit(${code})`);
+    }
+  }
+
+  let exitSpy: jest.SpyInstance;
+
   beforeEach(() => {
     jest.resetAllMocks();
     mockGetQiitaApiInstance.mockResolvedValue(qiitaApi);
     jest.spyOn(console, "log").mockImplementation();
     jest.spyOn(console, "error").mockImplementation();
-    jest.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    exitSpy = jest
+      .spyOn(process, "exit")
+      .mockImplementation((code?: string | number | null) => {
+        throw new ProcessExitError(code);
+      });
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
   });
 
   it("prints the download URL of every uploaded image", async () => {
@@ -52,9 +69,9 @@ describe("upload", () => {
   });
 
   it("requires at least one file", async () => {
-    await upload([]);
+    await expect(upload([])).rejects.toThrow(ProcessExitError);
 
     expect(mockUploadImage).not.toHaveBeenCalled();
-    expect(process.exit).toHaveBeenCalledWith(1);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
