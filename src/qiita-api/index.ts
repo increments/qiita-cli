@@ -4,6 +4,7 @@ import {
   QiitaBetaFeatureRequiredError,
   QiitaFetchError,
   QiitaForbiddenError,
+  QiitaImageUploadRejectedError,
   QiitaInternalServerError,
   QiitaNotFoundError,
   QiitaRateLimitError,
@@ -59,6 +60,12 @@ export interface SlidePreview {
   css: string;
 }
 
+export interface UploadPolicy {
+  bucket: string;
+  download_url: string;
+  form_data: { [key: string]: string };
+}
+
 export interface PostingCampaign {
   uuid: string;
   title: string;
@@ -69,6 +76,11 @@ export interface PostingCampaign {
   end_at: string;
   is_after_end: boolean;
 }
+
+const imageRejectionTypes = [
+  "asset_size_too_large",
+  "monthly_upload_size_limit",
+];
 
 export class QiitaApi {
   private readonly token: string;
@@ -149,11 +161,16 @@ export class QiitaApi {
         throw new QiitaBadRequestError(errorMessage);
       case 401:
         throw new QiitaUnauthorizedError(errorMessage);
-      case 403:
+      case 403: {
         if (QiitaApi.isBetaFeatureRequired(responseBody)) {
           throw new QiitaBetaFeatureRequiredError(errorMessage);
         }
+        const imageRejection = QiitaApi.imageRejection(responseBody);
+        if (imageRejection) {
+          throw new QiitaImageUploadRejectedError(imageRejection);
+        }
         throw new QiitaForbiddenError(errorMessage);
+      }
       case 404:
         throw new QiitaNotFoundError(errorMessage);
       case 422:
@@ -172,6 +189,17 @@ export class QiitaApi {
       return JSON.parse(responseBody).type === "beta_feature_required";
     } catch {
       return false;
+    }
+  }
+
+  private static imageRejection(responseBody: string) {
+    try {
+      const { message, type } = JSON.parse(responseBody);
+      return imageRejectionTypes.includes(type)
+        ? (message as string)
+        : undefined;
+    } catch {
+      return undefined;
     }
   }
 
@@ -427,6 +455,28 @@ export class QiitaApi {
     const path = `/api/v2/posting-campaigns/${uuid}`;
 
     return await this.get<PostingCampaign>(path);
+  }
+
+  async uploadPolicy({
+    contentType,
+    name,
+    size,
+  }: {
+    contentType: string;
+    name: string;
+    size: number;
+  }) {
+    const data = JSON.stringify({
+      content_type: contentType,
+      name,
+      size,
+    });
+
+    const path = `/api/v2/upload_policies`;
+
+    return await this.post<UploadPolicy>(path, {
+      body: data,
+    });
   }
 
   async getAssetUrls() {
