@@ -178,4 +178,25 @@ describe("uploadImage", () => {
     );
     expect(mockFetch).not.toHaveBeenCalled();
   });
+
+  it("rejects a file that does not exist", async () => {
+    const missingPath = path.join(dir, "missing.png");
+
+    await expect(
+      uploadImage({ qiitaApi, filePath: missingPath }),
+    ).rejects.toMatchObject({
+      name: "ImageNotFoundError",
+      message: `'${missingPath}' が見つかりませんでした`,
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps a read error other than a missing file as it is", async () => {
+    const directoryPath = path.join(dir, "directory.png");
+    await fs.mkdir(directoryPath);
+
+    await expect(
+      uploadImage({ qiitaApi, filePath: directoryPath }),
+    ).rejects.toMatchObject({ code: "EISDIR" });
+  });
 });

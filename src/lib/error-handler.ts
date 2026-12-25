@@ -12,6 +12,7 @@ import {
   QiitaUnprocessableEntityError,
 } from "../qiita-api";
 import {
+  ImageNotFoundError,
   ImageStorageError,
   ImageUploadRejectedError,
   UnsupportedImageTypeError,
@@ -107,6 +108,7 @@ export const handleError = async (error: Error) => {
 
     // Image upload
     case UnsupportedImageTypeError.name:
+    case ImageNotFoundError.name:
     case ImageUploadRejectedError.name:
       console.error(chalk.red.bold("画像をアップロードできませんでした"));
       console.error(chalk.red(`  ${error.message}`));

@@ -26,6 +26,13 @@ export class UnsupportedImageTypeError extends Error {
   }
 }
 
+export class ImageNotFoundError extends Error {
+  constructor(filePath: string) {
+    super(`'${filePath}' が見つかりませんでした`);
+    this.name = "ImageNotFoundError";
+  }
+}
+
 export class ImageUploadRejectedError extends Error {
   constructor(message: string) {
     super(message);
@@ -53,7 +60,7 @@ export const uploadImage = async ({
   }
 
   const name = path.basename(filePath);
-  const file = new Blob([new Uint8Array(await fs.readFile(filePath))], {
+  const file = new Blob([new Uint8Array(await readImage(filePath))], {
     type: contentType,
   });
 
@@ -66,6 +73,17 @@ export const uploadImage = async ({
   await postToStorage({ file, name, policy });
 
   return policy.download_url;
+};
+
+const readImage = async (filePath: string) => {
+  try {
+    return await fs.readFile(filePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new ImageNotFoundError(filePath);
+    }
+    throw error;
+  }
 };
 
 const requestUploadPolicy = async ({

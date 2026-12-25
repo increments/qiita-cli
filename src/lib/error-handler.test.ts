@@ -5,6 +5,7 @@ import {
   QiitaNotFoundError,
 } from "../qiita-api";
 import { handleError } from "./error-handler";
+import { ImageNotFoundError } from "./upload-image";
 
 // chalk is ESM-only; stub it so the dynamic import() works under ts-jest's
 // CommonJS transform.
@@ -66,6 +67,17 @@ describe("handleError", () => {
 
     expect(printedMessages()).toContain(
       "スライド機能はQiitaのベータ版を利用しているユーザーのみ利用できます",
+    );
+  });
+
+  it("shows the path of an image that does not exist", async () => {
+    await handleError(new ImageNotFoundError("images/missing.png"));
+
+    expect(printedMessages()).toBe(
+      [
+        "画像をアップロードできませんでした",
+        "  'images/missing.png' が見つかりませんでした",
+      ].join("\n"),
     );
   });
 });
